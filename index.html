@@ -511,13 +511,48 @@
 
     .list-toolbar input { flex: 1; min-width: 200px; }
 
+    .coords-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 440px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .gal-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(7, 10, 16, 0.45);
+      padding: 10px 12px;
+    }
+
+    .gal-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .gal-group-title {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .gal-copy-btn {
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+    }
+
     .coords-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      max-height: 360px;
-      overflow: auto;
-      padding-right: 4px;
     }
 
     .chip {
@@ -628,9 +663,9 @@
         <div class="kpi-sub" id="kpiRange">Sistemas 1–499</div>
       </div>
       <div class="kpi glass">
-        <div class="kpi-label">Maior bolsão contíguo</div>
+        <div class="kpi-label">Maior faixa livre</div>
         <div class="kpi-value" id="kpiPocket">—</div>
-        <div class="kpi-sub" id="kpiPocketSub">Sequência máxima livre</div>
+        <div class="kpi-sub" id="kpiPocketSub">Sistemas seguidos</div>
       </div>
       <div class="kpi glass">
         <div class="kpi-label">Estado do cache</div>
@@ -683,7 +718,7 @@
               <th>Ocupadas</th>
               <th>Livres</th>
               <th>Disponibilidade</th>
-              <th>Maiores bolsões</th>
+              <th>Maiores faixas</th>
             </tr>
           </thead>
           <tbody id="summaryBody">
@@ -697,7 +732,7 @@
           <input id="searchCoords" type="text" placeholder="Filtrar coordenadas (ex.: 4:32 ou 7:46)">
           <button type="button" class="ghost" id="btnCopyList">Copiar lista</button>
         </div>
-        <div class="coords-grid" id="coordsGrid">
+        <div class="coords-groups" id="coordsGrid">
           <div class="empty-state" style="width:100%">Sem coordenadas para mostrar.</div>
         </div>
       </div>
@@ -731,6 +766,7 @@
       occupied: new Set(),
       selectedGals: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]),
       filtered: [],
+      grouped: {},
       mapMeta: null
     };
 
@@ -794,8 +830,41 @@
       });
     }
 
+    const EXCLUDED_SERVERS = new Set([
+      'en:300',
+      'en:301'
+    ]);
+
+    const PERMANENT_SERVERS = [
+      { language: 'en', number: 807, name: 'Test Server 807' },
+      { language: 'en', number: 808, name: 'Test Server 808' }
+    ];
+
+    function mergeServers(list) {
+      const cleaned = (Array.isArray(list) ? list : [])
+        .filter((s) => s && s.language && s.number != null)
+        .map((s) => ({
+          ...s,
+          language: String(s.language).toLowerCase().trim(),
+          number: Number(s.number)
+        }))
+        .filter((s) => Number.isFinite(s.number) && !EXCLUDED_SERVERS.has(`${s.language}:${s.number}`));
+
+      const byKey = new Map();
+      cleaned.forEach((s) => byKey.set(`${s.language}:${s.number}`, s));
+      PERMANENT_SERVERS.forEach((s) => {
+        const key = `${s.language}:${s.number}`;
+        if (!EXCLUDED_SERVERS.has(key)) {
+          const existing = byKey.get(key);
+          byKey.set(key, { ...(existing || s), permanent: true });
+        }
+      });
+
+      return [...byKey.values()];
+    }
+
     function populateServers(list) {
-      state.servers = list.filter((s) => s && s.language && s.number != null);
+      state.servers = mergeServers(list);
       const langs = [...new Set(state.servers.map((s) => String(s.language).toLowerCase()))].sort();
       const cSel = $('communitySel');
       cSel.innerHTML = '';
@@ -820,7 +889,8 @@
       unis.forEach((u) => {
         const opt = document.createElement('option');
         opt.value = u.number;
-        opt.textContent = u.name ? `${u.name} (s${u.number})` : `s${u.number}`;
+        const base = u.name ? `${u.name} (s${u.number})` : `s${u.number}`;
+        opt.textContent = u.permanent ? `${base} · fixo` : base;
         uSel.appendChild(opt);
       });
       updateUrlPreview();
@@ -939,7 +1009,7 @@
         $('kpiFree').textContent = '—';
         $('kpiPct').textContent = '—';
         $('kpiPocket').textContent = '—';
-        $('kpiPocketSub').textContent = 'Sequência máxima livre';
+        $('kpiPocketSub').textContent = 'Sistemas seguidos';
         $('kpiCache').textContent = '—';
         $('kpiServer').textContent = 'Sem universo carregado';
         $('kpiTimestamp').textContent = 'Timestamp indisponível';
@@ -1006,6 +1076,7 @@
       const totalPct = (filtered.length / totalCapacity) * 100;
 
       state.filtered = filtered;
+      state.grouped = byGalaxy;
       $('kpiFree').textContent = String(filtered.length);
       $('kpiServer').textContent = `${state.serverId} · ${state.planetCount} planetas`;
       $('kpiPct').textContent = `${totalPct.toFixed(1)}%`;
@@ -1031,12 +1102,27 @@
     function renderList() {
       const q = ($('searchCoords').value || '').trim().toLowerCase();
       const grid = $('coordsGrid');
-      const items = q ? state.filtered.filter((c) => c.toLowerCase().includes(q)) : state.filtered;
-      if (!items.length) {
+      const entries = Object.entries(state.grouped || {})
+        .map(([gal, coords]) => [gal, q ? coords.filter((c) => c.toLowerCase().includes(q)) : coords])
+        .filter(([, coords]) => coords.length > 0);
+
+      if (!entries.length) {
         grid.innerHTML = '<div class="empty-state" style="width:100%">Sem coordenadas para este filtro.</div>';
         return;
       }
-      grid.innerHTML = items.map((c) => `<span class="chip" data-coord="${c}" title="Clicar para copiar">${c}</span>`).join('');
+
+      grid.innerHTML = entries.map(([gal, coords]) => `
+        <div class="gal-group" data-gal="${gal}">
+          <div class="gal-group-head">
+            <span class="gal-group-title">${gal} · ${coords.length} livres</span>
+            <button type="button" class="ghost gal-copy-btn" data-copy-gal="${gal}">Copiar ${gal}</button>
+          </div>
+          <div class="coords-grid">
+            ${coords.map((c) => `<span class="chip" data-coord="${c}" title="Clicar para copiar">${c}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
       grid.querySelectorAll('.chip').forEach((el) => {
         el.addEventListener('click', () => {
           navigator.clipboard.writeText(el.dataset.coord);
@@ -1047,6 +1133,17 @@
             el.classList.remove('copied');
             el.textContent = orig;
           }, 800);
+        });
+      });
+
+      grid.querySelectorAll('[data-copy-gal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const gal = btn.dataset.copyGal;
+          const coords = state.grouped[gal] || [];
+          const filtered = q ? coords.filter((c) => c.toLowerCase().includes(q)) : coords;
+          if (!filtered.length) return;
+          navigator.clipboard.writeText(filtered.join(', '));
+          setStatus(`${gal}: ${filtered.length} coordenadas copiadas.`, 'ok');
         });
       });
     }
@@ -1205,9 +1302,11 @@
     });
 
     $('btnCopyList').addEventListener('click', () => {
-      if (!state.filtered.length) return;
-      navigator.clipboard.writeText(state.filtered.join(', '));
-      setStatus(`Lista de ${state.filtered.length} coordenadas copiada.`, 'ok');
+      const q = ($('searchCoords').value || '').trim().toLowerCase();
+      const items = q ? state.filtered.filter((c) => c.toLowerCase().includes(q)) : state.filtered;
+      if (!items.length) return;
+      navigator.clipboard.writeText(items.join(', '));
+      setStatus(`Lista de ${items.length} coordenadas copiada.`, 'ok');
     });
 
     $('btnCopyJson').addEventListener('click', () => {
