@@ -7,303 +7,672 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0e14;
-      --card: #121721;
-      --border: #232b3b;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --warn: #f59e0b;
+      --bg: #070a10;
+      --bg-glow-1: rgba(56, 189, 248, 0.08);
+      --bg-glow-2: rgba(34, 197, 94, 0.06);
+      --surface: rgba(15, 22, 34, 0.72);
+      --surface-solid: #0f1622;
+      --surface-elev: rgba(23, 33, 50, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #edf2f7;
+      --muted: #8b9bb0;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --free: #22c55e;
+      --free-soft: rgba(34, 197, 94, 0.14);
+      --err: #f87171;
+      --warn: #fbbf24;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 12% -10%, var(--bg-glow-1), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, var(--bg-glow-2), transparent 55%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
+
     .wrap {
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 18px 48px;
+      padding: 24px 18px 56px;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .subtitle {
-      margin: 2px 0 0;
-      font-size: 0.875rem;
-      color: var(--muted);
-    }
-    .card {
-      background: var(--card);
+
+    /* Glass surfaces */
+    .glass {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
       margin-bottom: 16px;
     }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .row {
+
+    .brand {
       display: flex;
+      align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
-      align-items: end;
     }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 140px;
-      flex: 1;
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(34, 197, 94, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .field.small { flex: 0 0 110px; min-width: 90px; }
-    label {
-      font-size: 0.8rem;
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
       color: var(--muted);
     }
+
+    .server-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 280px;
+    }
+
     select, input[type="number"], input[type="text"], textarea {
-      width: 100%;
-      background: #0d1117;
+      background: rgba(7, 10, 16, 0.72);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.87rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    select:hover, input:hover {
+      border-color: var(--border-strong);
+    }
+
     select:focus, input:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    button, .btn {
+
+    #communitySel { min-width: 82px; }
+    #universeSel { min-width: 170px; max-width: 260px; }
+
+    button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       background: var(--accent);
-      color: #fff;
+      color: #061019;
       border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 8px 14px;
-      font-size: 0.875rem;
-      font-weight: 500;
+      border-radius: var(--radius-sm);
+      padding: 8px 15px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
-      text-decoration: none;
       white-space: nowrap;
+      transition: background 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
     }
-    button:hover, .btn:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.ghost, .btn.ghost {
-      background: transparent;
+
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    button.ghost {
+      background: rgba(255, 255, 255, 0.03);
       color: var(--muted);
       border-color: var(--border);
+      font-weight: 500;
     }
-    button.ghost:hover, .btn.ghost:hover {
+
+    button.ghost:hover {
       color: var(--text);
-      border-color: #3a465e;
-      background: rgba(255,255,255,0.03);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-strong);
     }
-    .status {
-      margin-top: 12px;
-      font-size: 0.85rem;
+
+    /* Status strip */
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
       color: var(--muted);
+      padding: 0 4px;
+      margin-bottom: 16px;
+      min-height: 22px;
     }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
-    .status.warn { color: var(--warn); }
-    .status a { color: #60a5fa; }
-    .url-preview {
-      margin-top: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    .status-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--free); box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+    .dot.err { background: var(--err); box-shadow: 0 0 8px rgba(248, 113, 113, 0.6); }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
+
+    .status-line a { color: var(--accent); text-decoration: none; }
+    .status-line a:hover { text-decoration: underline; }
+    .status-line code {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .proxy-hint {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    /* KPI row */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 1.55rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-value.free { color: var(--free); }
+    .kpi-value.accent { color: var(--accent); }
+
+    .kpi-sub {
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Filter bar */
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .f-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .f-label {
       font-size: 0.78rem;
       color: var(--muted);
-      word-break: break-all;
+      white-space: nowrap;
     }
+
+    .f-group input[type="number"] {
+      width: 74px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .f-group select {
+      min-width: 96px;
+    }
+
+    .gal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: var(--mono);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    /* Map hero card */
+    .map-card {
+      padding: 16px 18px 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .swatch.free { background: var(--free); }
+    .swatch.occ { background: #162032; border: 1px solid rgba(255, 255, 255, 0.1); }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #080d16;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 250px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .map-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      background: rgba(11, 16, 26, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text);
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.1s ease;
+      z-index: 5;
+    }
+
+    .map-tooltip.show { opacity: 1; }
+    .map-tooltip .tag-free { color: var(--free); font-weight: 600; }
+    .map-tooltip .tag-occ { color: var(--muted); }
+
+    .map-note {
+      margin: 8px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Data tabs card */
+    .data-card {
+      padding: 14px 18px 18px;
+    }
+
     .tabs {
       display: flex;
+      align-items: center;
       gap: 6px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
       flex-wrap: wrap;
-      align-items: center;
     }
+
     .tab {
       background: transparent;
       color: var(--muted);
       border: 1px solid transparent;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
     }
+
+    .tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
     .tab.active {
       color: var(--text);
-      background: #1b2333;
-      border-color: var(--border);
+      background: var(--surface-elev);
+      border-color: var(--border-strong);
     }
-    .stats {
-      margin-left: auto;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .stats strong { color: var(--text); }
+
     .panel { display: none; }
     .panel.active { display: block; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
+
     th, td {
-      padding: 8px 10px;
+      padding: 10px 10px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    th { color: var(--muted); font-weight: 500; }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .bar-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 140px;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--free));
+    }
+
+    .ranges {
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    .list-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .list-toolbar input { flex: 1; min-width: 200px; }
+
     .coords-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
       max-height: 360px;
       overflow: auto;
-      padding-top: 4px;
+      padding-right: 4px;
     }
+
     .chip {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: var(--mono);
       font-size: 0.8rem;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #0d1117;
+      border-radius: 7px;
+      background: rgba(7, 10, 16, 0.65);
       color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
     }
+
+    .chip:hover {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: var(--free-soft);
+    }
+
+    .chip.copied {
+      border-color: var(--free);
+      color: var(--free);
+      background: var(--free-soft);
+    }
+
     textarea#jsonOut {
+      width: 100%;
       min-height: 300px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: var(--mono);
       font-size: 0.8rem;
-      line-height: 1.45;
+      line-height: 1.5;
       resize: vertical;
     }
+
     .actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 10px;
     }
-    .gal-checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-    }
-    .gal-checks label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--text);
-      font-size: 0.84rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 9px;
-      cursor: pointer;
-      background: #0d1117;
-    }
-    canvas {
-      width: 100%;
-      height: 220px;
-      display: block;
-      background: #0d1117;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    .hidden { display: none; }
-    .note {
-      font-size: 0.78rem;
+
+    .empty-state {
       color: var(--muted);
-      margin-top: 8px;
+      font-size: 0.86rem;
+      padding: 18px 0;
+      text-align: center;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 820px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gal-pills { margin-left: 0; }
+      .server-bar { justify-content: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .wrap { padding: 14px 12px 40px; }
+      .topbar { padding: 14px; }
+      .kpi-value { font-size: 1.3rem; }
+      canvas { height: 210px; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div>
-        <h1>OGame Slot Map</h1>
-        <p class="subtitle">Mapa dinâmico de posições livres por comunidade e universo</p>
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" opacity="0.45"/>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>OGame Slot Map</h1>
+          <p>Observatório de posições livres</p>
+        </div>
       </div>
-      <div>
+
+      <div class="server-bar">
+        <select id="communitySel" aria-label="Comunidade"></select>
+        <select id="universeSel" aria-label="Universo"></select>
+        <button type="button" id="btnFetch">Carregar universo</button>
         <input id="fileInput" type="file" accept=".json,.xml" class="hidden">
-        <button type="button" class="ghost" id="btnUpload">Carregar ficheiro</button>
+        <button type="button" class="ghost" id="btnUpload" title="Carregar ficheiro JSON ou XML localmente">Carregar ficheiro</button>
       </div>
     </header>
 
-    <section class="card">
-      <h2>1. Servidor</h2>
-      <div class="row">
-        <div class="field">
-          <label for="communitySel">Comunidade</label>
-          <select id="communitySel"></select>
-        </div>
-        <div class="field">
-          <label for="universeSel">Universo</label>
-          <select id="universeSel"></select>
-        </div>
-        <div>
-          <button type="button" id="btnFetch">Carregar universo</button>
-        </div>
+    <div class="status-line">
+      <div class="status-msg" id="status">
+        <span class="dot"></span>
+        <span>A carregar lista de servidores…</span>
       </div>
-      <div class="url-preview" id="urlPreview"></div>
-      <div class="status" id="status">A carregar lista de servidores…</div>
-    </section>
+      <div class="proxy-hint" id="urlPreview"></div>
+    </div>
 
-    <section class="card">
-      <h2>2. Filtros</h2>
-      <div class="row">
-        <div class="field small">
-          <label for="posSel">Posição (slot)</label>
-          <select id="posSel"></select>
-        </div>
-        <div class="field small">
-          <label for="sysMin">Sistema mín.</label>
-          <input id="sysMin" type="number" min="1" max="499" value="1">
-        </div>
-        <div class="field small">
-          <label for="sysMax">Sistema máx.</label>
-          <input id="sysMax" type="number" min="1" max="499" value="499">
-        </div>
-        <div class="field">
-          <label>Galáxias</label>
-          <div class="gal-checks" id="galChecks"></div>
-        </div>
+    <section class="kpis">
+      <div class="kpi glass">
+        <div class="kpi-label" id="kpiFreeLabel">Slot 8 livres</div>
+        <div class="kpi-value free" id="kpiFree">—</div>
+        <div class="kpi-sub" id="kpiServer">Sem universo carregado</div>
+      </div>
+      <div class="kpi glass">
+        <div class="kpi-label">Taxa de disponibilidade</div>
+        <div class="kpi-value accent" id="kpiPct">—</div>
+        <div class="kpi-sub" id="kpiRange">Sistemas 1–499</div>
+      </div>
+      <div class="kpi glass">
+        <div class="kpi-label">Maior bolsão contíguo</div>
+        <div class="kpi-value" id="kpiPocket">—</div>
+        <div class="kpi-sub" id="kpiPocketSub">Sequência máxima livre</div>
+      </div>
+      <div class="kpi glass">
+        <div class="kpi-label">Estado do cache</div>
+        <div class="kpi-value" id="kpiCache">—</div>
+        <div class="kpi-sub" id="kpiTimestamp">Timestamp indisponível</div>
       </div>
     </section>
 
-    <section class="card">
+    <section class="filters glass">
+      <div class="f-group">
+        <span class="f-label">Posição</span>
+        <select id="posSel" aria-label="Posição (slot)"></select>
+      </div>
+      <div class="f-group">
+        <span class="f-label">Sistemas</span>
+        <input id="sysMin" type="number" min="1" max="499" value="1" aria-label="Sistema mínimo">
+        <span style="color:var(--muted)">–</span>
+        <input id="sysMax" type="number" min="1" max="499" value="499" aria-label="Sistema máximo">
+      </div>
+      <div class="gal-pills" id="galPills" aria-label="Galáxias"></div>
+    </section>
+
+    <section class="map-card glass">
+      <div class="section-head">
+        <h2>Mapa de ocupação por galáxia</h2>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch free"></span>Livre</span>
+          <span class="legend-item"><span class="swatch occ"></span>Ocupada</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="mapCanvas" width="1040" height="250"></canvas>
+        <div class="map-tooltip" id="mapTooltip"></div>
+      </div>
+      <p class="map-note">Passa o cursor sobre o mapa para inspecionar uma coordenada. Clica numa posição livre para copiar para a área de transferência.</p>
+    </section>
+
+    <section class="data-card glass">
       <div class="tabs">
         <button type="button" class="tab active" data-tab="resumo">Resumo</button>
-        <button type="button" class="tab" data-tab="mapa">Mapa</button>
         <button type="button" class="tab" data-tab="lista">Lista</button>
         <button type="button" class="tab" data-tab="json">JSON</button>
-        <span class="stats" id="statsLabel">Sem dados carregados</span>
       </div>
 
       <div class="panel active" id="panel-resumo">
@@ -313,33 +682,28 @@
               <th>Galáxia</th>
               <th>Ocupadas</th>
               <th>Livres</th>
-              <th>% Livre</th>
+              <th>Disponibilidade</th>
               <th>Maiores bolsões</th>
             </tr>
           </thead>
           <tbody id="summaryBody">
-            <tr><td colspan="5" style="color:var(--muted)">Carrega um universo ou ficheiro para ver os resultados.</td></tr>
+            <tr><td colspan="5" class="empty-state">Seleciona uma comunidade e universo e clica em <strong>Carregar universo</strong>.</td></tr>
           </tbody>
         </table>
       </div>
 
-      <div class="panel" id="panel-mapa">
-        <canvas id="mapCanvas" width="900" height="220"></canvas>
-        <p class="note">Cada traço vertical representa um sistema livre para a posição selecionada. Linha = galáxia.</p>
-      </div>
-
       <div class="panel" id="panel-lista">
-        <div class="row" style="margin-bottom:10px">
-          <div class="field">
-            <input id="searchCoords" type="text" placeholder="Filtrar coordenadas (ex.: 4:32 ou 7:46)">
-          </div>
+        <div class="list-toolbar">
+          <input id="searchCoords" type="text" placeholder="Filtrar coordenadas (ex.: 4:32 ou 7:46)">
           <button type="button" class="ghost" id="btnCopyList">Copiar lista</button>
         </div>
-        <div class="coords-grid" id="coordsGrid"></div>
+        <div class="coords-grid" id="coordsGrid">
+          <div class="empty-state" style="width:100%">Sem coordenadas para mostrar.</div>
+        </div>
       </div>
 
       <div class="panel" id="panel-json">
-        <textarea id="jsonOut" readonly></textarea>
+        <textarea id="jsonOut" readonly placeholder="O JSON filtrado aparecerá aqui depois de carregares um universo."></textarea>
         <div class="actions">
           <button type="button" id="btnCopyJson">Copiar JSON</button>
           <button type="button" class="ghost" id="btnDownloadJson">Descarregar JSON</button>
@@ -360,19 +724,22 @@
       servers: [],
       serverId: null,
       timestamp: null,
+      cacheHdr: null,
+      planetCount: 0,
       galaxies: [1, 2, 3, 4, 5, 6, 7, 8, 9],
       maxSys: 499,
       occupied: new Set(),
       selectedGals: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]),
-      filtered: []
+      filtered: [],
+      mapMeta: null
     };
 
     const $ = (id) => document.getElementById(id);
 
-    function setStatus(msg, cls = '') {
+    function setStatus(html, cls = '') {
       const el = $('status');
-      el.className = 'status' + (cls ? ' ' + cls : '');
-      el.innerHTML = msg;
+      const dotCls = cls ? `dot ${cls}` : 'dot';
+      el.innerHTML = `<span class="${dotCls}"></span><span>${html}</span>`;
     }
 
     function directUniverseUrl() {
@@ -388,7 +755,9 @@
     }
 
     function updateUrlPreview() {
-      $('urlPreview').textContent = 'Proxy: ' + currentUniverseUrl();
+      const lang = ($('communitySel').value || 'en').toLowerCase();
+      const num = ($('universeSel').value || '1').trim();
+      $('urlPreview').textContent = `s${num}-${lang} · slots-map.m0nicker.workers.dev`;
     }
 
     function populatePosAndGal() {
@@ -401,25 +770,27 @@
         if (i === 8) opt.selected = true;
         posSel.appendChild(opt);
       }
-      renderGalChecks();
+      renderGalPills();
     }
 
-    function renderGalChecks() {
-      const box = $('galChecks');
+    function renderGalPills() {
+      const box = $('galPills');
       box.innerHTML = '';
       state.galaxies.forEach((g) => {
-        const lbl = document.createElement('label');
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = state.selectedGals.has(g);
-        cb.addEventListener('change', () => {
-          if (cb.checked) state.selectedGals.add(g);
-          else state.selectedGals.delete(g);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill' + (state.selectedGals.has(g) ? ' active' : '');
+        btn.textContent = `G${g}`;
+        btn.addEventListener('click', () => {
+          if (state.selectedGals.has(g)) {
+            if (state.selectedGals.size > 1) state.selectedGals.delete(g);
+          } else {
+            state.selectedGals.add(g);
+          }
+          renderGalPills();
           recompute();
         });
-        lbl.appendChild(cb);
-        lbl.appendChild(document.createTextNode('G' + g));
-        box.appendChild(lbl);
+        box.appendChild(btn);
       });
     }
 
@@ -434,8 +805,8 @@
         opt.textContent = l.toUpperCase();
         cSel.appendChild(opt);
       });
-      if (langs.includes('en')) cSel.value = 'en';
-      else if (langs.includes('pt')) cSel.value = 'pt';
+      if (langs.includes('pt')) cSel.value = 'pt';
+      else if (langs.includes('en')) cSel.value = 'en';
       populateUniverses();
     }
 
@@ -449,8 +820,7 @@
       unis.forEach((u) => {
         const opt = document.createElement('option');
         opt.value = u.number;
-        const label = u.name ? `${u.name} (s${u.number})` : `s${u.number}`;
-        opt.textContent = label;
+        opt.textContent = u.name ? `${u.name} (s${u.number})` : `s${u.number}`;
         uSel.appendChild(opt);
       });
       updateUrlPreview();
@@ -459,7 +829,7 @@
     async function loadServerList() {
       try {
         const r = await fetch('./servers.json', { cache: 'no-store' });
-        if (!r.ok) throw new Error('sem servers.json local');
+        if (!r.ok) throw new Error('sem servers.json');
         const data = await r.json();
         if (!Array.isArray(data) || !data.length) throw new Error('lista vazia');
         populateServers(data);
@@ -478,7 +848,15 @@
       } catch (_) {}
 
       populateServers(FALLBACK_SERVERS);
-      setStatus('Não foi possível obter <code>servers.json</code> nem a API do lobby. A usar lista mínima de recurso.', 'warn');
+      setStatus('Sem <code>servers.json</code> nem resposta do lobby. A usar lista mínima de recurso.', 'warn');
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return 'Timestamp indisponível';
+      const num = Number(ts);
+      if (!Number.isFinite(num) || num <= 0) return String(ts);
+      const d = new Date(num * 1000);
+      return d.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
     }
 
     function parseUniverseJson(data) {
@@ -504,13 +882,14 @@
 
       state.serverId = attrs.serverId || `s${$('universeSel').value}-${$('communitySel').value}`;
       state.timestamp = attrs.timestamp || null;
+      state.planetCount = planets.length;
       state.occupied = occupied;
       state.maxSys = maxS;
       state.galaxies = Array.from({ length: Math.max(maxG, 1) }, (_, i) => i + 1);
       state.selectedGals = new Set(state.galaxies);
       $('sysMax').max = String(state.maxSys);
       if (Number($('sysMax').value) > state.maxSys) $('sysMax').value = String(state.maxSys);
-      renderGalChecks();
+      renderGalPills();
       recompute();
       return planets.length;
     }
@@ -530,18 +909,18 @@
       });
     }
 
-    function toRanges(nums) {
+    function toRangeObjects(nums) {
       if (!nums.length) return [];
       const out = [];
       let start = nums[0], prev = nums[0];
       for (let i = 1; i < nums.length; i++) {
         if (nums[i] === prev + 1) prev = nums[i];
         else {
-          out.push(start === prev ? `${start}` : `${start}–${prev}`);
+          out.push({ start, end: prev, len: prev - start + 1 });
           start = prev = nums[i];
         }
       }
-      out.push(start === prev ? `${start}` : `${start}–${prev}`);
+      out.push({ start, end: prev, len: prev - start + 1 });
       return out;
     }
 
@@ -550,23 +929,34 @@
       const sMin = Math.max(1, Math.min(state.maxSys, Number($('sysMin').value) || 1));
       const sMax = Math.max(sMin, Math.min(state.maxSys, Number($('sysMax').value) || state.maxSys));
 
+      $('kpiFreeLabel').textContent = `Slot ${pos} livres`;
+      $('kpiRange').textContent = `Sistemas ${sMin}–${sMax}`;
+
       const summaryBody = $('summaryBody');
       summaryBody.innerHTML = '';
 
       if (!state.occupied.size) {
-        $('statsLabel').textContent = 'Sem dados carregados';
-        summaryBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Carrega um universo ou ficheiro para ver os resultados.</td></tr>';
-        $('coordsGrid').innerHTML = '';
+        $('kpiFree').textContent = '—';
+        $('kpiPct').textContent = '—';
+        $('kpiPocket').textContent = '—';
+        $('kpiPocketSub').textContent = 'Sequência máxima livre';
+        $('kpiCache').textContent = '—';
+        $('kpiServer').textContent = 'Sem universo carregado';
+        $('kpiTimestamp').textContent = 'Timestamp indisponível';
+        summaryBody.innerHTML = '<tr><td colspan="5" class="empty-state">Seleciona uma comunidade e universo e clica em <strong>Carregar universo</strong>.</td></tr>';
+        $('coordsGrid').innerHTML = '<div class="empty-state" style="width:100%">Sem coordenadas para mostrar.</div>';
         $('jsonOut').value = '';
+        drawEmptyMap();
         return;
       }
 
       const filtered = [];
       const byGalaxy = {};
       const totalSystems = sMax - sMin + 1;
+      const activeGals = state.galaxies.filter((g) => state.selectedGals.has(g));
+      let bestPocket = { len: 0, label: '—' };
 
-      state.galaxies.forEach((g) => {
-        if (!state.selectedGals.has(g)) return;
+      activeGals.forEach((g) => {
         let occCount = 0;
         const freeSys = [];
         for (let s = sMin; s <= sMax; s++) {
@@ -577,26 +967,55 @@
             filtered.push(coord);
           }
         }
-        const pct = ((freeSys.length / totalSystems) * 100).toFixed(1);
-        const ranges = toRanges(freeSys).slice(0, 4).join(', ') || '—';
+        const pct = (freeSys.length / totalSystems) * 100;
+        const rangeObjs = toRangeObjects(freeSys);
+        rangeObjs.forEach((r) => {
+          if (r.len > bestPocket.len) {
+            bestPocket = {
+              len: r.len,
+              label: r.start === r.end ? `G${g}:${r.start}` : `G${g}:${r.start}–${r.end}`
+            };
+          }
+        });
+        const topRanges = rangeObjs
+          .slice()
+          .sort((a, b) => b.len - a.len || a.start - b.start)
+          .slice(0, 4)
+          .map((r) => r.start === r.end ? `${r.start}` : `${r.start}–${r.end}`)
+          .join(', ') || '—';
+
         byGalaxy[`G${g}`] = freeSys.map((s) => `${g}:${s}:${pos}`);
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>G${g}</strong></td>
           <td>${occCount}</td>
-          <td>${freeSys.length}</td>
-          <td>${pct}%</td>
-          <td style="color:var(--muted);font-family:ui-monospace,monospace;font-size:0.8rem">${ranges}</td>
+          <td style="color:var(--free);font-weight:600">${freeSys.length}</td>
+          <td>
+            <div class="bar-cell">
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pct).toFixed(1)}%"></div></div>
+              <span style="font-family:var(--mono);font-size:0.78rem;width:44px;text-align:right">${pct.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td class="ranges">${topRanges}</td>
         `;
         summaryBody.appendChild(tr);
       });
 
+      const totalCapacity = Math.max(1, activeGals.length * totalSystems);
+      const totalPct = (filtered.length / totalCapacity) * 100;
+
       state.filtered = filtered;
-      $('statsLabel').innerHTML = `<strong>${filtered.length}</strong> slots ${pos} livres`;
+      $('kpiFree').textContent = String(filtered.length);
+      $('kpiServer').textContent = `${state.serverId} · ${state.planetCount} planetas`;
+      $('kpiPct').textContent = `${totalPct.toFixed(1)}%`;
+      $('kpiPocket').textContent = bestPocket.len ? `${bestPocket.len} seg.` : '0';
+      $('kpiPocketSub').textContent = bestPocket.len ? bestPocket.label : 'Sem slots livres';
+      $('kpiCache').textContent = state.cacheHdr || 'LOCAL';
+      $('kpiTimestamp').textContent = formatTimestamp(state.timestamp);
 
       renderList();
-      drawMap(sMin, sMax, pos);
+      drawMap(sMin, sMax, pos, activeGals);
 
       const payload = {
         serverId: state.serverId,
@@ -613,61 +1032,142 @@
       const q = ($('searchCoords').value || '').trim().toLowerCase();
       const grid = $('coordsGrid');
       const items = q ? state.filtered.filter((c) => c.toLowerCase().includes(q)) : state.filtered;
-      grid.innerHTML = items.length
-        ? items.map((c) => `<span class="chip">${c}</span>`).join('')
-        : '<span style="color:var(--muted);font-size:0.85rem">Sem coordenadas para este filtro.</span>';
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty-state" style="width:100%">Sem coordenadas para este filtro.</div>';
+        return;
+      }
+      grid.innerHTML = items.map((c) => `<span class="chip" data-coord="${c}" title="Clicar para copiar">${c}</span>`).join('');
+      grid.querySelectorAll('.chip').forEach((el) => {
+        el.addEventListener('click', () => {
+          navigator.clipboard.writeText(el.dataset.coord);
+          el.classList.add('copied');
+          const orig = el.textContent;
+          el.textContent = 'Copiado!';
+          setTimeout(() => {
+            el.classList.remove('copied');
+            el.textContent = orig;
+          }, 800);
+        });
+      });
     }
 
-    function drawMap(sMin, sMax, pos) {
+    function drawEmptyMap() {
+      const canvas = $('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#475569';
+      ctx.font = '13px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Carrega um universo para visualizar o mapa de ocupação', canvas.width / 2, canvas.height / 2);
+      ctx.textAlign = 'left';
+      state.mapMeta = null;
+    }
+
+    function drawMap(sMin, sMax, pos, gals) {
       const canvas = $('mapCanvas');
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
-
-      const gals = state.galaxies.filter((g) => state.selectedGals.has(g));
       if (!gals.length) return;
 
-      const padL = 34, padR = 14, padT = 14, padB = 14;
-      const rowH = (h - padT - padB) / gals.length;
+      const padL = 42, padR = 16, padT = 18, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const rowH = plotH / gals.length;
       const span = Math.max(1, sMax - sMin + 1);
 
+      state.mapMeta = { padL, padR, padT, padB, plotW, plotH, rowH, sMin, sMax, span, pos, gals };
+
+      // Vertical grid ticks
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.fillStyle = '#64748b';
       ctx.font = '11px ui-monospace, monospace';
+      const ticks = 6;
+      for (let i = 0; i <= ticks; i++) {
+        const s = Math.round(sMin + (i / ticks) * (sMax - sMin));
+        const x = padL + ((s - sMin) / span) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, h - padB);
+        ctx.stroke();
+        ctx.textAlign = i === 0 ? 'left' : (i === ticks ? 'right' : 'center');
+        ctx.fillText(String(s), x, h - 8);
+      }
+      ctx.textAlign = 'left';
+
       gals.forEach((g, idx) => {
         const y = padT + idx * rowH;
-        ctx.fillStyle = '#8b949e';
-        ctx.fillText(`G${g}`, 8, y + rowH / 2 + 4);
-        ctx.fillStyle = '#1b2333';
-        ctx.fillRect(padL, y + 3, w - padL - padR, Math.max(4, rowH - 6));
+        const barH = Math.max(6, rowH - 7);
+        const by = y + (rowH - barH) / 2;
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.fillText(`G${g}`, 10, by + barH / 2 + 4);
+
+        ctx.fillStyle = '#141d2e';
+        ctx.fillRect(padL, by, plotW, barH);
 
         ctx.fillStyle = '#22c55e';
+        const barW = Math.max(2, plotW / span);
         for (let s = sMin; s <= sMax; s++) {
           if (!state.occupied.has(`${g}:${s}:${pos}`)) {
-            const x = padL + ((s - sMin) / span) * (w - padL - padR);
-            const barW = Math.max(2, (w - padL - padR) / span);
-            ctx.fillRect(x, y + 3, barW, Math.max(4, rowH - 6));
+            const x = padL + ((s - sMin) / span) * plotW;
+            ctx.fillRect(x, by, barW, barH);
           }
         }
       });
+    }
+
+    function handleMapPointer(ev, copy = false) {
+      if (!state.mapMeta) return;
+      const canvas = $('mapCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const my = (ev.clientY - rect.top) * scaleY;
+      const m = state.mapMeta;
+      const tip = $('mapTooltip');
+
+      if (mx < m.padL || mx > m.padL + m.plotW || my < m.padT || my > m.padT + m.plotH) {
+        tip.classList.remove('show');
+        return;
+      }
+
+      const gIdx = Math.min(m.gals.length - 1, Math.max(0, Math.floor((my - m.padT) / m.rowH)));
+      const g = m.gals[gIdx];
+      const s = Math.min(m.sMax, Math.max(m.sMin, m.sMin + Math.floor(((mx - m.padL) / m.plotW) * m.span)));
+      const coord = `${g}:${s}:${m.pos}`;
+      const isFree = !state.occupied.has(coord);
+
+      if (copy && isFree) {
+        navigator.clipboard.writeText(coord);
+        setStatus(`Coordenada <code>${coord}</code> copiada para a área de transferência.`, 'ok');
+      }
+
+      tip.style.left = `${ev.clientX - rect.left}px`;
+      tip.style.top = `${ev.clientY - rect.top}px`;
+      tip.innerHTML = `${coord} · <span class="${isFree ? 'tag-free' : 'tag-occ'}">${isFree ? 'LIVRE' : 'OCUPADA'}</span>`;
+      tip.classList.add('show');
     }
 
     async function fetchUniverse() {
       const url = currentUniverseUrl();
       const directUrl = directUniverseUrl();
       $('btnFetch').disabled = true;
-      setStatus(`A descarregar via proxy (<code>${url}</code>)…`);
+      setStatus(`A carregar <code>s${$('universeSel').value}-${$('communitySel').value}</code> via Worker…`);
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        const cacheHdr = res.headers.get('X-Cache') || 'n/a';
+        state.cacheHdr = (res.headers.get('X-Cache') || 'LIVE').toUpperCase();
         const count = text.trim().startsWith('<')
           ? parseUniverseXml(text)
           : parseUniverseJson(JSON.parse(text));
-        setStatus(`Universo <strong>${state.serverId}</strong> carregado (${count} planetas · cache: <code>${cacheHdr}</code>).`, 'ok');
+        setStatus(`Universo <strong>${state.serverId}</strong> carregado (${count} planetas · cache: <code>${state.cacheHdr}</code>).`, 'ok');
       } catch (err) {
         setStatus(
-          `Falha ao obter o universo pelo Worker (${err.message}). ` +
-          `<a href="${directUrl}" target="_blank" rel="noopener">Abrir URL direto num novo separador</a>, guarda o ficheiro e usa <strong>Carregar ficheiro</strong>.`,
+          `Falha ao obter pelo Worker (${err.message}). <a href="${directUrl}" target="_blank" rel="noopener">Abrir URL direto</a> ou usa <strong>Carregar ficheiro</strong>.`,
           'err'
         );
       } finally {
@@ -683,12 +1183,17 @@
     $('sysMax').addEventListener('change', recompute);
     $('searchCoords').addEventListener('input', renderList);
 
+    $('mapCanvas').addEventListener('mousemove', (e) => handleMapPointer(e, false));
+    $('mapCanvas').addEventListener('mouseleave', () => $('mapTooltip').classList.remove('show'));
+    $('mapCanvas').addEventListener('click', (e) => handleMapPointer(e, true));
+
     $('btnUpload').addEventListener('click', () => $('fileInput').click());
     $('fileInput').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
         const text = await file.text();
+        state.cacheHdr = 'LOCAL';
         const count = text.trim().startsWith('<')
           ? parseUniverseXml(text)
           : parseUniverseJson(JSON.parse(text));
@@ -700,12 +1205,19 @@
     });
 
     $('btnCopyList').addEventListener('click', () => {
+      if (!state.filtered.length) return;
       navigator.clipboard.writeText(state.filtered.join(', '));
+      setStatus(`Lista de ${state.filtered.length} coordenadas copiada.`, 'ok');
     });
+
     $('btnCopyJson').addEventListener('click', () => {
+      if (!$('jsonOut').value) return;
       navigator.clipboard.writeText($('jsonOut').value);
+      setStatus('JSON copiado para a área de transferência.', 'ok');
     });
+
     $('btnDownloadJson').addEventListener('click', () => {
+      if (!$('jsonOut').value) return;
       const blob = new Blob([$('jsonOut').value], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -724,6 +1236,7 @@
     });
 
     populatePosAndGal();
+    drawEmptyMap();
     loadServerList();
   </script>
 </body>
