@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OGame Slot Map</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e14;
+      --card: #121721;
+      --border: #232b3b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 140px;
+      flex: 1;
+    }
+    .field.small { flex: 0 0 110px; min-width: 90px; }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    button:hover, .btn:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.ghost, .btn.ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+    button.ghost:hover, .btn.ghost:hover {
+      color: var(--text);
+      border-color: #3a465e;
+      background: rgba(255,255,255,0.03);
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .status.warn { color: var(--warn); }
+    .status a { color: #60a5fa; }
+    .url-preview {
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .tab.active {
+      color: var(--text);
+      background: #1b2333;
+      border-color: var(--border);
+    }
+    .stats {
+      margin-left: auto;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .stats strong { color: var(--text); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 500; }
+    .coords-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 360px;
+      overflow: auto;
+      padding-top: 4px;
+    }
+    .chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0d1117;
+      color: var(--text);
+    }
+    textarea#jsonOut {
+      min-height: 300px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .gal-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .gal-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      font-size: 0.84rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+      background: #0d1117;
+    }
+    canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .hidden { display: none; }
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>OGame Slot Map</h1>
+        <p class="subtitle">Mapa dinâmico de posições livres por comunidade e universo</p>
+      </div>
+      <div>
+        <input id="fileInput" type="file" accept=".json,.xml" class="hidden">
+        <button type="button" class="ghost" id="btnUpload">Carregar ficheiro</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Servidor</h2>
+      <div class="row">
+        <div class="field">
+          <label for="communitySel">Comunidade</label>
+          <select id="communitySel"></select>
+        </div>
+        <div class="field">
+          <label for="universeSel">Universo</label>
+          <select id="universeSel"></select>
+        </div>
+        <div>
+          <button type="button" id="btnFetch">Carregar universo</button>
+        </div>
+      </div>
+      <div class="url-preview" id="urlPreview"></div>
+      <div class="status" id="status">A carregar lista de servidores…</div>
+    </section>
+
+    <section class="card">
+      <h2>2. Filtros</h2>
+      <div class="row">
+        <div class="field small">
+          <label for="posSel">Posição (slot)</label>
+          <select id="posSel"></select>
+        </div>
+        <div class="field small">
+          <label for="sysMin">Sistema mín.</label>
+          <input id="sysMin" type="number" min="1" max="499" value="1">
+        </div>
+        <div class="field small">
+          <label for="sysMax">Sistema máx.</label>
+          <input id="sysMax" type="number" min="1" max="499" value="499">
+        </div>
+        <div class="field">
+          <label>Galáxias</label>
+          <div class="gal-checks" id="galChecks"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="resumo">Resumo</button>
+        <button type="button" class="tab" data-tab="mapa">Mapa</button>
+        <button type="button" class="tab" data-tab="lista">Lista</button>
+        <button type="button" class="tab" data-tab="json">JSON</button>
+        <span class="stats" id="statsLabel">Sem dados carregados</span>
+      </div>
+
+      <div class="panel active" id="panel-resumo">
+        <table>
+          <thead>
+            <tr>
+              <th>Galáxia</th>
+              <th>Ocupadas</th>
+              <th>Livres</th>
+              <th>% Livre</th>
+              <th>Maiores bolsões</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody">
+            <tr><td colspan="5" style="color:var(--muted)">Carrega um universo ou ficheiro para ver os resultados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel" id="panel-mapa">
+        <canvas id="mapCanvas" width="900" height="220"></canvas>
+        <p class="note">Cada traço vertical representa um sistema livre para a posição selecionada. Linha = galáxia.</p>
+      </div>
+
+      <div class="panel" id="panel-lista">
+        <div class="row" style="margin-bottom:10px">
+          <div class="field">
+            <input id="searchCoords" type="text" placeholder="Filtrar coordenadas (ex.: 4:32 ou 7:46)">
+          </div>
+          <button type="button" class="ghost" id="btnCopyList">Copiar lista</button>
+        </div>
+        <div class="coords-grid" id="coordsGrid"></div>
+      </div>
+
+      <div class="panel" id="panel-json">
+        <textarea id="jsonOut" readonly></textarea>
+        <div class="actions">
+          <button type="button" id="btnCopyJson">Copiar JSON</button>
+          <button type="button" class="ghost" id="btnDownloadJson">Descarregar JSON</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PROXY_BASE = "https://slots-map.m0nicker.workers.dev";
+    const FALLBACK_SERVERS = [
+      { language: 'en', number: 1, name: 'Universe 1' },
+      { language: 'en', number: 807, name: 'Universe 807' },
+      { language: 'pt', number: 1, name: 'Universe 1' }
+    ];
+
+    const state = {
+      servers: [],
+      serverId: null,
+      timestamp: null,
+      galaxies: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      maxSys: 499,
+      occupied: new Set(),
+      selectedGals: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]),
+      filtered: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg, cls = '') {
+      const el = $('status');
+      el.className = 'status' + (cls ? ' ' + cls : '');
+      el.innerHTML = msg;
+    }
+
+    function directUniverseUrl() {
+      const lang = ($('communitySel').value || 'en').toLowerCase();
+      const num = ($('universeSel').value || '1').trim();
+      return `https://s${encodeURIComponent(num)}-${encodeURIComponent(lang)}.ogame.gameforge.com/api/universe.xml?toJson=1`;
+    }
+
+    function currentUniverseUrl() {
+      const lang = ($('communitySel').value || 'en').toLowerCase();
+      const num = ($('universeSel').value || '1').trim();
+      return `${PROXY_BASE}/?server=s${encodeURIComponent(num)}-${encodeURIComponent(lang)}`;
+    }
+
+    function updateUrlPreview() {
+      $('urlPreview').textContent = 'Proxy: ' + currentUniverseUrl();
+    }
+
+    function populatePosAndGal() {
+      const posSel = $('posSel');
+      posSel.innerHTML = '';
+      for (let i = 1; i <= 15; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Slot ${i}`;
+        if (i === 8) opt.selected = true;
+        posSel.appendChild(opt);
+      }
+      renderGalChecks();
+    }
+
+    function renderGalChecks() {
+      const box = $('galChecks');
+      box.innerHTML = '';
+      state.galaxies.forEach((g) => {
+        const lbl = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = state.selectedGals.has(g);
+        cb.addEventListener('change', () => {
+          if (cb.checked) state.selectedGals.add(g);
+          else state.selectedGals.delete(g);
+          recompute();
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(document.createTextNode('G' + g));
+        box.appendChild(lbl);
+      });
+    }
+
+    function populateServers(list) {
+      state.servers = list.filter((s) => s && s.language && s.number != null);
+      const langs = [...new Set(state.servers.map((s) => String(s.language).toLowerCase()))].sort();
+      const cSel = $('communitySel');
+      cSel.innerHTML = '';
+      langs.forEach((l) => {
+        const opt = document.createElement('option');
+        opt.value = l;
+        opt.textContent = l.toUpperCase();
+        cSel.appendChild(opt);
+      });
+      if (langs.includes('en')) cSel.value = 'en';
+      else if (langs.includes('pt')) cSel.value = 'pt';
+      populateUniverses();
+    }
+
+    function populateUniverses() {
+      const lang = $('communitySel').value;
+      const uSel = $('universeSel');
+      const unis = state.servers
+        .filter((s) => String(s.language).toLowerCase() === lang)
+        .sort((a, b) => Number(a.number) - Number(b.number));
+      uSel.innerHTML = '';
+      unis.forEach((u) => {
+        const opt = document.createElement('option');
+        opt.value = u.number;
+        const label = u.name ? `${u.name} (s${u.number})` : `s${u.number}`;
+        opt.textContent = label;
+        uSel.appendChild(opt);
+      });
+      updateUrlPreview();
+    }
+
+    async function loadServerList() {
+      try {
+        const r = await fetch('./servers.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('sem servers.json local');
+        const data = await r.json();
+        if (!Array.isArray(data) || !data.length) throw new Error('lista vazia');
+        populateServers(data);
+        setStatus(`Lista carregada de <code>servers.json</code> (${data.length} servidores).`, 'ok');
+        return;
+      } catch (_) {}
+
+      try {
+        const r = await fetch('https://lobby.ogame.gameforge.com/api/servers');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        if (!Array.isArray(data) || !data.length) throw new Error('lista vazia');
+        populateServers(data);
+        setStatus(`Lista carregada da API do lobby (${data.length} servidores).`, 'ok');
+        return;
+      } catch (_) {}
+
+      populateServers(FALLBACK_SERVERS);
+      setStatus('Não foi possível obter <code>servers.json</code> nem a API do lobby. A usar lista mínima de recurso.', 'warn');
+    }
+
+    function parseUniverseJson(data) {
+      const occupied = new Set();
+      let maxG = 1;
+      let maxS = 499;
+      const attrs = data['@attributes'] || {};
+      const planets = Array.isArray(data.planet) ? data.planet : (data.planet ? [data.planet] : []);
+
+      for (const p of planets) {
+        const a = p && p['@attributes'] ? p['@attributes'] : p;
+        if (!a || !a.coords) continue;
+        const parts = String(a.coords).split(':');
+        if (parts.length !== 3) continue;
+        const g = Number(parts[0]);
+        const s = Number(parts[1]);
+        const pos = Number(parts[2]);
+        if (!Number.isFinite(g) || !Number.isFinite(s) || !Number.isFinite(pos)) continue;
+        occupied.add(`${g}:${s}:${pos}`);
+        if (g > maxG) maxG = g;
+        if (s > maxS) maxS = s;
+      }
+
+      state.serverId = attrs.serverId || `s${$('universeSel').value}-${$('communitySel').value}`;
+      state.timestamp = attrs.timestamp || null;
+      state.occupied = occupied;
+      state.maxSys = maxS;
+      state.galaxies = Array.from({ length: Math.max(maxG, 1) }, (_, i) => i + 1);
+      state.selectedGals = new Set(state.galaxies);
+      $('sysMax').max = String(state.maxSys);
+      if (Number($('sysMax').value) > state.maxSys) $('sysMax').value = String(state.maxSys);
+      renderGalChecks();
+      recompute();
+      return planets.length;
+    }
+
+    function parseUniverseXml(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      const root = doc.querySelector('universe');
+      const planets = [...doc.querySelectorAll('planet')].map((el) => ({
+        '@attributes': { coords: el.getAttribute('coords') }
+      }));
+      return parseUniverseJson({
+        '@attributes': {
+          serverId: root ? root.getAttribute('serverId') : null,
+          timestamp: root ? root.getAttribute('timestamp') : null
+        },
+        planet: planets
+      });
+    }
+
+    function toRanges(nums) {
+      if (!nums.length) return [];
+      const out = [];
+      let start = nums[0], prev = nums[0];
+      for (let i = 1; i < nums.length; i++) {
+        if (nums[i] === prev + 1) prev = nums[i];
+        else {
+          out.push(start === prev ? `${start}` : `${start}–${prev}`);
+          start = prev = nums[i];
+        }
+      }
+      out.push(start === prev ? `${start}` : `${start}–${prev}`);
+      return out;
+    }
+
+    function recompute() {
+      const pos = Number($('posSel').value) || 8;
+      const sMin = Math.max(1, Math.min(state.maxSys, Number($('sysMin').value) || 1));
+      const sMax = Math.max(sMin, Math.min(state.maxSys, Number($('sysMax').value) || state.maxSys));
+
+      const summaryBody = $('summaryBody');
+      summaryBody.innerHTML = '';
+
+      if (!state.occupied.size) {
+        $('statsLabel').textContent = 'Sem dados carregados';
+        summaryBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Carrega um universo ou ficheiro para ver os resultados.</td></tr>';
+        $('coordsGrid').innerHTML = '';
+        $('jsonOut').value = '';
+        return;
+      }
+
+      const filtered = [];
+      const byGalaxy = {};
+      const totalSystems = sMax - sMin + 1;
+
+      state.galaxies.forEach((g) => {
+        if (!state.selectedGals.has(g)) return;
+        let occCount = 0;
+        const freeSys = [];
+        for (let s = sMin; s <= sMax; s++) {
+          const coord = `${g}:${s}:${pos}`;
+          if (state.occupied.has(coord)) occCount++;
+          else {
+            freeSys.push(s);
+            filtered.push(coord);
+          }
+        }
+        const pct = ((freeSys.length / totalSystems) * 100).toFixed(1);
+        const ranges = toRanges(freeSys).slice(0, 4).join(', ') || '—';
+        byGalaxy[`G${g}`] = freeSys.map((s) => `${g}:${s}:${pos}`);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>G${g}</strong></td>
+          <td>${occCount}</td>
+          <td>${freeSys.length}</td>
+          <td>${pct}%</td>
+          <td style="color:var(--muted);font-family:ui-monospace,monospace;font-size:0.8rem">${ranges}</td>
+        `;
+        summaryBody.appendChild(tr);
+      });
+
+      state.filtered = filtered;
+      $('statsLabel').innerHTML = `<strong>${filtered.length}</strong> slots ${pos} livres`;
+
+      renderList();
+      drawMap(sMin, sMax, pos);
+
+      const payload = {
+        serverId: state.serverId,
+        timestamp: state.timestamp,
+        slot: pos,
+        systemRange: [sMin, sMax],
+        totalFree: filtered.length,
+        galaxies: byGalaxy
+      };
+      $('jsonOut').value = JSON.stringify(payload, null, 2);
+    }
+
+    function renderList() {
+      const q = ($('searchCoords').value || '').trim().toLowerCase();
+      const grid = $('coordsGrid');
+      const items = q ? state.filtered.filter((c) => c.toLowerCase().includes(q)) : state.filtered;
+      grid.innerHTML = items.length
+        ? items.map((c) => `<span class="chip">${c}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.85rem">Sem coordenadas para este filtro.</span>';
+    }
+
+    function drawMap(sMin, sMax, pos) {
+      const canvas = $('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const gals = state.galaxies.filter((g) => state.selectedGals.has(g));
+      if (!gals.length) return;
+
+      const padL = 34, padR = 14, padT = 14, padB = 14;
+      const rowH = (h - padT - padB) / gals.length;
+      const span = Math.max(1, sMax - sMin + 1);
+
+      ctx.font = '11px ui-monospace, monospace';
+      gals.forEach((g, idx) => {
+        const y = padT + idx * rowH;
+        ctx.fillStyle = '#8b949e';
+        ctx.fillText(`G${g}`, 8, y + rowH / 2 + 4);
+        ctx.fillStyle = '#1b2333';
+        ctx.fillRect(padL, y + 3, w - padL - padR, Math.max(4, rowH - 6));
+
+        ctx.fillStyle = '#22c55e';
+        for (let s = sMin; s <= sMax; s++) {
+          if (!state.occupied.has(`${g}:${s}:${pos}`)) {
+            const x = padL + ((s - sMin) / span) * (w - padL - padR);
+            const barW = Math.max(2, (w - padL - padR) / span);
+            ctx.fillRect(x, y + 3, barW, Math.max(4, rowH - 6));
+          }
+        }
+      });
+    }
+
+    async function fetchUniverse() {
+      const url = currentUniverseUrl();
+      const directUrl = directUniverseUrl();
+      $('btnFetch').disabled = true;
+      setStatus(`A descarregar via proxy (<code>${url}</code>)…`);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const cacheHdr = res.headers.get('X-Cache') || 'n/a';
+        const count = text.trim().startsWith('<')
+          ? parseUniverseXml(text)
+          : parseUniverseJson(JSON.parse(text));
+        setStatus(`Universo <strong>${state.serverId}</strong> carregado (${count} planetas · cache: <code>${cacheHdr}</code>).`, 'ok');
+      } catch (err) {
+        setStatus(
+          `Falha ao obter o universo pelo Worker (${err.message}). ` +
+          `<a href="${directUrl}" target="_blank" rel="noopener">Abrir URL direto num novo separador</a>, guarda o ficheiro e usa <strong>Carregar ficheiro</strong>.`,
+          'err'
+        );
+      } finally {
+        $('btnFetch').disabled = false;
+      }
+    }
+
+    $('communitySel').addEventListener('change', populateUniverses);
+    $('universeSel').addEventListener('change', updateUrlPreview);
+    $('btnFetch').addEventListener('click', fetchUniverse);
+    $('posSel').addEventListener('change', recompute);
+    $('sysMin').addEventListener('change', recompute);
+    $('sysMax').addEventListener('change', recompute);
+    $('searchCoords').addEventListener('input', renderList);
+
+    $('btnUpload').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const count = text.trim().startsWith('<')
+          ? parseUniverseXml(text)
+          : parseUniverseJson(JSON.parse(text));
+        setStatus(`Ficheiro <strong>${file.name}</strong> carregado (${count} planetas).`, 'ok');
+      } catch (err) {
+        setStatus(`Erro ao ler o ficheiro: ${err.message}`, 'err');
+      }
+      e.target.value = '';
+    });
+
+    $('btnCopyList').addEventListener('click', () => {
+      navigator.clipboard.writeText(state.filtered.join(', '));
+    });
+    $('btnCopyJson').addEventListener('click', () => {
+      navigator.clipboard.writeText($('jsonOut').value);
+    });
+    $('btnDownloadJson').addEventListener('click', () => {
+      const blob = new Blob([$('jsonOut').value], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ogame-slots-${state.serverId || 'mapa'}-pos${$('posSel').value}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    populatePosAndGal();
+    loadServerList();
+  </script>
+</body>
+</html>
